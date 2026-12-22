@@ -47,6 +47,27 @@ footer{padding:25px;text-align:center;color:var(--muted);font-size:13px}.hidden{
 @media(max-width:1000px){.grid{grid-template-columns:repeat(3,1fr)}.hero{grid-template-columns:1fr}.hero-visual{max-width:650px;width:100%;margin:auto}}
 @media(max-width:720px){.navlinks a:not(.nav-order){display:none}.grid{grid-template-columns:repeat(2,1fr)}.features{grid-template-columns:repeat(2,1fr)}.hero{padding-top:40px}.section{padding:52px 15px}}
 @media(max-width:520px){.grid{grid-template-columns:1fr}.hero h1{font-size:48px}.section-head h2,.cta h2{font-size:32px}.nav{padding:10px 15px}.brand-text strong{font-size:16px}}
+
+/* New Year offer popup */
+.tt-offer-overlay{position:fixed;inset:0;background:rgba(12,10,8,.68);display:none;align-items:center;justify-content:center;padding:20px;z-index:99999}
+.tt-offer-overlay.is-visible{display:flex}
+.tt-offer-popup{position:relative;width:min(440px,100%);padding:34px 26px 28px;text-align:center;background:linear-gradient(145deg,#171411,#2b2118);color:#fff;border:2px solid #c99c61;border-radius:18px;box-shadow:0 22px 70px rgba(0,0,0,.38);font-family:inherit}
+/* Animated festive sparkle around the offer popup */
+.tt-offer-popup:before,.tt-offer-popup:after{content:"✦  ✧  ✨  ✧  ✦";position:absolute;left:50%;top:50%;width:calc(100% + 54px);height:calc(100% + 48px);transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:space-around;gap:12px;color:#f5d18e;font-size:20px;letter-spacing:10px;pointer-events:none;text-shadow:0 0 8px #f5d18e,0 0 18px #c99c61;animation:ttSparkle 1.8s ease-in-out infinite;z-index:-1}
+.tt-offer-popup:after{content:"✧  ✦  ✨  ✦  ✧";font-size:14px;letter-spacing:18px;animation:ttSparkle 1.25s ease-in-out infinite reverse}
+.tt-offer-popup{isolation:isolate;animation:ttPopupGlow 2.2s ease-in-out infinite alternate}
+@keyframes ttSparkle{0%,100%{opacity:.25;filter:brightness(.8);transform:translate(-50%,-50%) scale(.96) rotate(-2deg)}50%{opacity:1;filter:brightness(1.5);transform:translate(-50%,-50%) scale(1.04) rotate(2deg)}}
+@keyframes ttPopupGlow{from{box-shadow:0 22px 70px rgba(0,0,0,.38),0 0 8px rgba(201,156,97,.25)}to{box-shadow:0 22px 70px rgba(0,0,0,.38),0 0 25px rgba(241,206,154,.65)}}
+@media(prefers-reduced-motion:reduce){.tt-offer-popup,.tt-offer-popup:before,.tt-offer-popup:after{animation:none}}
+.tt-offer-popup .tt-offer-kicker{margin:0 0 10px;color:#e6bd83;font-size:13px;font-weight:800;letter-spacing:2px;text-transform:uppercase}
+.tt-offer-popup h2{margin:0 0 12px;color:#f1ce9a;font-size:clamp(27px,6vw,36px);line-height:1.12}
+.tt-offer-popup p{margin:0 auto 18px;max-width:340px;font-size:16px;line-height:1.55;color:#f8f1e8}
+.tt-offer-popup strong{color:#f3c47f}
+.tt-offer-popup .tt-offer-gift{display:block;margin:8px 0 18px;font-size:42px}
+.tt-offer-popup .tt-offer-close{position:absolute;top:9px;right:13px;border:0;background:transparent;color:#fff;font-size:28px;line-height:1;cursor:pointer;padding:5px}
+.tt-offer-popup .tt-offer-cta{display:inline-block;padding:12px 24px;border-radius:30px;background:#c99c61;color:#171411;text-decoration:none;font-weight:800;letter-spacing:.3px}
+.tt-offer-popup .tt-offer-note{margin:14px 0 0;font-size:11px;color:#d7c6b2}
+@media(max-width:480px){.tt-offer-popup{padding:30px 20px 24px}.tt-offer-popup p{font-size:15px}}
 </style>
 <style>
 .top-announcement{
@@ -708,5 +729,32 @@ const slides=[...document.querySelectorAll('#heroVisual img')];let slide=0;slide
 setInterval(()=>{slides[slide].classList.remove('active');slide=(slide+1)%slides.length;slides[slide].classList.add('active')},3200);
 document.querySelectorAll('.filters').forEach(group=>{group.querySelectorAll('.filter').forEach(btn=>{btn.addEventListener('click',()=>{group.querySelectorAll('.filter').forEach(b=>b.classList.remove('active'));btn.classList.add('active');const target=document.getElementById(btn.dataset.target),filter=btn.dataset.filter;target.querySelectorAll('.product').forEach(card=>card.classList.toggle('hidden',filter!=='all'&&!card.dataset.category.split(',').includes(filter)))})})});
 function orderNow(name,price){const message=`Hi The Taga Tasveer! I want to order: ${name} (${price}). Please share availability and order details.`;window.open('https://wa.me/919650647905?text='+encodeURIComponent(message),'_blank')}
+</script>
+
+<div class="tt-offer-overlay" id="ttNewYearOffer" role="dialog" aria-modal="true" aria-labelledby="ttOfferTitle">
+  <div class="tt-offer-popup">
+    <button class="tt-offer-close" type="button" aria-label="Close offer" id="ttOfferClose">&times;</button>
+    <p class="tt-offer-kicker">✨ The Taga Tasveer ✨</p>
+    <h2 id="ttOfferTitle">New Year Offer!</h2>
+    <span class="tt-offer-gift" aria-hidden="true">🎁</span>
+    <p>Shop for <strong>₹799 or more</strong> and get <strong>FREE Hair Accessories</strong> with your order!</p>
+    <a class="tt-offer-cta" href="#productGrid" id="ttOfferShop">Shop Now</a>
+    <p class="tt-offer-note">A little handmade surprise to welcome the New Year ♥</p>
+  </div>
+</div>
+<script>
+(function(){
+  var overlay=document.getElementById('ttNewYearOffer');
+  var close=document.getElementById('ttOfferClose');
+  var shop=document.getElementById('ttOfferShop');
+  if(!overlay||!close)return;
+  function hide(){overlay.classList.remove('is-visible'); if(autoCloseTimer) window.clearTimeout(autoCloseTimer);}
+  overlay.classList.add('is-visible');
+  var autoCloseTimer=window.setTimeout(hide,5000);
+  close.addEventListener('click',hide);
+  overlay.addEventListener('click',function(e){if(e.target===overlay)hide();});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')hide();});
+  if(shop)shop.addEventListener('click',hide);
+})();
 </script>
 </body></html>
